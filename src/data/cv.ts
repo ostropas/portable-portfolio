@@ -1,15 +1,14 @@
-// In-browser CV. Text matches public/Pavel_Ostroukhov_CV.pdf; keep the two in sync.
-// **double asterisks** mark highlighted words (rendered as <strong>).
-// The phone number is deliberately left out of the HTML (it stays in the PDF)
-// so scrapers can't harvest it from the page.
+// In-browser CV. Text and layout copy public/Pavel_Ostroukhov_CV.pdf word for word;
+// keep the two in sync. **double asterisks** mark bold words (rendered as <strong>).
 
 export const cv = {
   name: "Pavel Ostroukhov",
   title: "Senior Unity Developer",
   location: "Berlin, Germany",
+  phone: "+49 151 52964344",
 
   summary:
-    "Senior Unity Developer with 8 years of experience shipping 10+ mobile games (worldwide releases and soft launches, including titles with **1M+** and **10M+ downloads**) across hyper-casual (with **Voodoo** and **Azur Games**), farm, match-3, and mid-core action genres. Strong expertise in **Unity 6 LTS**, **URP** (iOS & Android), modular **MVP** architecture (**Zenject**, **UniRx**), gameplay and meta systems, **game feel / UI / VFX polish**, and deep **runtime & memory performance optimization**. Experienced across the full production lifecycle, from prototypes to live-ops scaling, custom analytics/backend integrations, CI/CD automation, and **AI-assisted development workflows**.",
+    "Senior Unity Developer with 8 years of experience shipping 10+ mobile games (worldwide releases and soft launches, including titles with **1M+** and **10M+ downloads**) across hyper-casual (with **Voodoo** and **Azur Games**), farm, match-3, and mid-core action genres. Strong expertise in **Unity 6 LTS**, **URP** (iOS & Android), modular **MVP** architecture (**Zenject**, **UniRx**), gameplay and meta systems, **game feel / UI / VFX polish**, and deep **runtime & memory performance optimization**. Experienced across the full production lifecycle—from prototypes to live-ops scaling, custom analytics/backend integrations, CI/CD automation, and **AI-assisted development workflows**.",
 
   experience: [
     {
@@ -18,7 +17,7 @@ export const cv = {
       role: "Senior Unity Developer",
       dates: "01/2025 – Present",
       intro:
-        "Developing and scaling live mid-core top-down action-roguelite titles, **The Walking Dead: Aftermath** (1M+ downloads) and **Heroes vs. Hordes: Survival RPG** (10M+ downloads), built on **Unity 6 LTS** and **URP** (iOS & Android) using a modular **MVP** architecture with **Zenject (DI)** and **UniRx**.",
+        "Developing and scaling live mid-core top-down action-roguelite titles — **The Walking Dead: Aftermath** (1M+ downloads) and **Heroes vs. Hordes: Survival RPG** (10M+ downloads) — built on **Unity 6 LTS** and **URP** (iOS & Android) using a modular **MVP** architecture with **Zenject (DI)** and **UniRx**.",
       points: [
         {
           lead: "Architecture & Bootstrap",
@@ -52,7 +51,7 @@ export const cv = {
       role: "Senior Unity Developer",
       dates: "11/2020 – 12/2024",
       intro:
-        "Developed live-ops casual match-3 titles with rich meta-progression: **Tropicmania: Match-3 Adventure** (1M+ downloads) and **Sunset Secrets** (isometric narrative meta).",
+        "Developed live-ops casual match-3 titles with rich meta-progression — **Tropicmania: Match-3 Adventure** (1M+ downloads) and **Sunset Secrets** (isometric narrative meta).",
       points: [
         {
           lead: "Architecture & DI Migration",
@@ -121,9 +120,9 @@ export const cv = {
   ],
 
   education: [
-    { school: "Volgograd State Technical University", degree: "Master's Degree, Computer Science", when: "08/2021" },
-    { school: "Volgograd State Technical University", degree: "Bachelor's Degree, Computer Science", when: "08/2019" },
-    { school: "Volgograd State Technical University", degree: "Bachelor's Degree, Management", when: "08/2019" },
+    { school: "Volgograd State Technical University", degree: "Master's Degree, Computer Science", when: "08/2021", city: "Volgograd" },
+    { school: "Volgograd State Technical University", degree: "Bachelor's Degree, Computer Science", when: "08/2019", city: "Volgograd" },
+    { school: "Volgograd State Technical University", degree: "Bachelor's Degree, Management", when: "08/2019", city: "Volgograd" },
   ],
 
   certifications: [
