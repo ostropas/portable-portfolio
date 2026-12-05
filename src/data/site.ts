@@ -28,85 +28,122 @@ export const profile = {
   github: "https://github.com/ostropas",
   cv: "/Pavel_Ostroukhov_CV.pdf",
   description:
-    "Pavel Ostroukhov, senior Unity developer. Eight years and 10+ shipped mobile games, from hyper-casual to a 10M-install action RPG. Architecture, live-ops and performance on Unity 6 and URP.",
+    "Pavel Ostroukhov, senior Unity developer. Eight years and 10+ shipped mobile games: hyper-casual, farm, match-3 and mid-core action RPGs.",
 };
 
 export const hero = {
-  kicker: ["Senior Unity Developer", "Unity 6 LTS · URP", "iOS & Android"],
-  headline: ["Half the", "frame time.", "Same game."],
-  intro:
-    "I'm Pavel. I've spent eight years shipping mobile games, from hyper-casual to a ten-million-install action RPG. Most recently I cut frame time in half on The Walking Dead: Aftermath.",
+  statement:
+    "I build mobile games. Eight years, more than ten shipped titles, from hyper-casual to a mid-core action RPG with over ten million installs.",
+  facts: [
+    { value: "10+", label: "games shipped" },
+    { value: "4", label: "genres" },
+    { value: "8", label: "years in Unity" },
+    { value: "10M+", label: "installs on one title" },
+  ],
 };
 
-export const readouts = [
-  { value: "10M+", unit: "installs", note: "Heroes vs. Hordes, Google Play" },
-  { value: "−50%", unit: "frame time", note: "TWD: Aftermath, iOS & Android", tone: "good" },
-  { value: "−30%", unit: "crashes", note: "TWD: Aftermath" },
-  { value: "−80%", unit: "load time", note: "Addressables resource system", tone: "good" },
-  { value: "10+", unit: "games shipped", note: "since 2018" },
-] as const;
+/** Colours sampled from each game's key art. Used for its chapter and page. */
+export type Theme = { bg: string; ink: string; accent: string };
 
 export type Media = { src: ImageMetadata; alt: string; position?: string };
+
+export type System = {
+  title: string;
+  body: string;
+  metric?: { value: string; label: string };
+};
 
 export type Game = {
   slug: string;
   title: string;
+  shortTitle: string;
   studio: string;
   genre: string;
   engine: string;
   platforms: string;
   installs?: string;
   role: string;
-  body: string[];
-  media: Media[];
+  pitch: string;
+  systems: System[];
+  theme: Theme;
+  cover: Media;
+  shots: Media[];
   video?: string;
   stores?: { label: string; href: string }[];
-  caseStudy?: { label: string; href: string };
 };
 
 export const games: Game[] = [
   {
     slug: "twd-aftermath",
     title: "The Walking Dead: Aftermath",
+    shortTitle: "TWD: Aftermath",
     studio: "Swift Games GmbH",
     genre: "Top-down action roguelite RPG",
     engine: "Unity 6 LTS · URP",
     platforms: "iOS & Android",
     installs: "1M+",
     role: "Senior Unity Developer",
-    body: [
-      "I helped take this game from an internal template to a production codebase: multi-context Zenject DI, async Addressables, and data-driven weapons, enemy AI and skills.",
-      "Then I worked on performance. Device tiering, spatial grids in place of physics colliders, custom vertex-lit shaders and allocation-free hot paths cut frame time in half on iOS and Android. Stability work brought crashes down by 30%.",
+    pitch:
+      "A top-down action roguelite set in The Walking Dead universe. I joined in 2025 to help take it from an internal template to a live game.",
+    systems: [
+      {
+        title: "Production architecture",
+        body: "Took the codebase from an internal template to production: refactored legacy modules and moved UI panels and view factories to async Addressables loading inside multi-context Zenject DI.",
+      },
+      {
+        title: "Combat systems",
+        body: "Data-driven weapons, projectiles, status effects, enemy AI and character skills and ultimates, plus the stability work around them.",
+        metric: { value: "−30%", label: "crashes" },
+      },
+      {
+        title: "Performance",
+        body: "Three device tiers by GPU and RAM with dynamic render scale, spatial grids instead of physics colliders, vertex-lit shaders and allocation-free hot paths.",
+        metric: { value: "−50%", label: "frame time" },
+      },
     ],
-    media: [
-      { src: twdCover, alt: "The Walking Dead: Aftermath key art", position: "62% 40%" },
-      { src: twd1, alt: "The Walking Dead: Aftermath gameplay screenshot" },
-      { src: twd2, alt: "The Walking Dead: Aftermath gameplay screenshot" },
+    theme: { bg: "#17110e", ink: "#f1e8de", accent: "#ec4a2d" },
+    cover: { src: twdCover, alt: "The Walking Dead: Aftermath key art", position: "62% 40%" },
+    shots: [
+      { src: twd1, alt: "The Walking Dead: Aftermath gameplay" },
+      { src: twd2, alt: "The Walking Dead: Aftermath gameplay" },
     ],
     video: "https://www.youtube.com/watch?v=zynpuWKCGic&t=1430s",
     stores: [
       { label: "Google Play", href: "https://play.google.com/store/apps/details?id=com.ares.twd" },
       { label: "App Store", href: "https://apps.apple.com/us/app/the-walking-dead-aftermath/id6751237805" },
     ],
-    caseStudy: { label: "Case study: halving frame time", href: "/work/twd-frame-time/" },
   },
   {
     slug: "heroes-vs-hordes",
     title: "Heroes vs. Hordes: Survival RPG",
+    shortTitle: "Heroes vs. Hordes",
     studio: "Swift Games GmbH",
     genre: "Roguelite survival action RPG",
     engine: "Unity",
     platforms: "iOS & Android",
     installs: "10M+",
     role: "Senior Unity Developer",
-    body: [
-      "A live roguelite with more than ten million installs on Google Play. I work on the top-down combat and the meta layer around it: gear sets, auto-equip and power score, built on Zenject and UniRx.",
-      "I also look after the production integrations (Firebase Auth, Firestore, Realtime Database and Remote Config, IAP and ad SDKs, I2 Localization), the unit tests and the CodeMagic release pipeline.",
+    pitch:
+      "A roguelite survival RPG: a hero against waves of enemies, with a gear meta behind every run. More than ten million installs on Google Play.",
+    systems: [
+      {
+        title: "Combat and meta",
+        body: "Live top-down combat and the meta layer around it: gear-set bonuses, auto-equip logic and power score, built on Zenject and UniRx.",
+      },
+      {
+        title: "Live-ops integrations",
+        body: "Firebase Auth, Firestore, Realtime Database, Remote Config and Crashlytics, IAP, ad and attribution SDKs, and I2 Localization.",
+      },
+      {
+        title: "Tests and releases",
+        body: "Unit tests around combat, status effects and meta, and a faster CodeMagic release pipeline, including the move to a Mac mini M4 and faster build gating.",
+      },
     ],
-    media: [
-      { src: hvhCover, alt: "Heroes vs. Hordes key art" },
-      { src: hvh1, alt: "Heroes vs. Hordes gameplay screenshot" },
-      { src: hvh2, alt: "Heroes vs. Hordes gameplay screenshot" },
+    theme: { bg: "#0d1730", ink: "#eaf0ff", accent: "#b38cff" },
+    cover: { src: hvhCover, alt: "Heroes vs. Hordes key art" },
+    shots: [
+      { src: hvh1, alt: "Heroes vs. Hordes gameplay" },
+      { src: hvh2, alt: "Heroes vs. Hordes gameplay" },
     ],
     video: "https://www.youtube.com/watch?v=BhpuIwWfWyU",
     stores: [
@@ -117,20 +154,36 @@ export const games: Game[] = [
   {
     slug: "tropicmania",
     title: "Tropicmania: Match-3 Adventure",
+    shortTitle: "Tropicmania",
     studio: "Puzzle Point Ltd",
     genre: "Live-ops match-3",
     engine: "Unity",
     platforms: "iOS & Android",
     installs: "1M+",
     role: "Senior Unity Developer",
-    body: [
-      "A live-ops match-3 with Choice-3 meta progression, seasonal events and social features. I built the in-game events with uGUI, UniTask and DoTween, and they lifted retention by 2–4%.",
-      "I also wrote the Addressables-based resource system that cut loading time by 80%, set up GitLab CI/CD so QA always had a fresh build, and integrated IronSource, Helpshift and Firebase.",
+    pitch:
+      "A live-ops match-3 set on tropical islands, with Choice-3 meta progression, seasonal events and social features.",
+    systems: [
+      {
+        title: "Live events",
+        body: "The in-game events that keep players coming back, built with uGUI, UniTask and DoTween.",
+        metric: { value: "+2–4%", label: "retention" },
+      },
+      {
+        title: "Resource system",
+        body: "An Addressables-based resource system that changed how the game loads its content.",
+        metric: { value: "−80%", label: "loading time" },
+      },
+      {
+        title: "Pipeline and SDKs",
+        body: "GitLab CI/CD so QA always had a fresh build, plus the IronSource, Helpshift and Firebase integrations.",
+      },
     ],
-    media: [
-      { src: tmCover, alt: "Tropicmania key art" },
-      { src: tm1, alt: "Tropicmania gameplay screenshot" },
-      { src: tm2, alt: "Tropicmania gameplay screenshot" },
+    theme: { bg: "#052f3a", ink: "#effaf8", accent: "#ffd23c" },
+    cover: { src: tmCover, alt: "Tropicmania key art" },
+    shots: [
+      { src: tm1, alt: "Tropicmania gameplay" },
+      { src: tm2, alt: "Tropicmania gameplay" },
     ],
     video: "https://www.youtube.com/watch?v=r7G95Bu1Kiw",
     stores: [
@@ -141,17 +194,31 @@ export const games: Game[] = [
   {
     slug: "sunset-secrets",
     title: "Sunset Secrets",
+    shortTitle: "Sunset Secrets",
     studio: "Puzzle Point Ltd",
     genre: "Match-3 with isometric meta",
     engine: "Unity",
     platforms: "Mobile",
     role: "Senior Unity Developer",
-    body: [
-      "A story-driven match-3 with an isometric meta world. I built the meta and location progression with DoTween, Zenject and Spine.",
-      "Then I built the workflow around it and trained the tech designers, so new locations went from code tasks to designer tasks and shipped three times faster. It runs on the same Addressables resource system as Tropicmania.",
+    pitch: "A match-3 with an isometric meta world, a deep story and strong narrative design.",
+    systems: [
+      {
+        title: "Isometric meta",
+        body: "The meta and location progression players move through between puzzles, built with DoTween, Zenject and Spine.",
+      },
+      {
+        title: "Designer workflow",
+        body: "I built the workflow and trained the tech designers so new locations became their job, not a programmer's.",
+        metric: { value: "3×", label: "faster locations" },
+      },
+      {
+        title: "Shared tech",
+        body: "Runs on the same Addressables resource system and GitLab CI/CD pipeline as Tropicmania.",
+      },
     ],
-    media: [
-      { src: ssCover, alt: "Sunset Secrets key art" },
+    theme: { bg: "#1c1130", ink: "#f6ecff", accent: "#ff7059" },
+    cover: { src: ssCover, alt: "Sunset Secrets key art" },
+    shots: [
       { src: ss1, alt: "Sunset Secrets screenshot" },
       { src: ss2, alt: "Sunset Secrets screenshot" },
     ],
@@ -160,17 +227,31 @@ export const games: Game[] = [
   {
     slug: "tiny-tea-paradise",
     title: "Tiny Tea Paradise",
+    shortTitle: "Tiny Tea Paradise",
     studio: "Morkwa",
     genre: "Isometric farm with social play",
     engine: "Unity",
     platforms: "Mobile",
     role: "Unity Developer",
-    body: [
-      "An isometric farm game with a story, collection mechanics and social play, built from scratch to release.",
-      "I wrote the co-op network system that let players work together, which raised retention by 10%, and gave game designers JSON and Unity Editor tooling so they could configure game data without a programmer.",
+    pitch: "An isometric farm game with a story, collection mechanics and social play. I built it from scratch to release.",
+    systems: [
+      {
+        title: "From scratch",
+        body: "Built the game in Unity from an empty project all the way to release.",
+      },
+      {
+        title: "Co-op network",
+        body: "A network system that let players collaborate with each other.",
+        metric: { value: "+10%", label: "retention" },
+      },
+      {
+        title: "Designer tooling",
+        body: "JSON and Unity Editor tooling so game designers could configure game data without a programmer.",
+      },
     ],
-    media: [
-      { src: ttpCover, alt: "Tiny Tea Paradise key art" },
+    theme: { bg: "#0f2a1f", ink: "#eefbf1", accent: "#ffa53a" },
+    cover: { src: ttpCover, alt: "Tiny Tea Paradise key art" },
+    shots: [
       { src: ttp1, alt: "Tiny Tea Paradise screenshot" },
       { src: ttp2, alt: "Tiny Tea Paradise screenshot" },
     ],
@@ -178,9 +259,16 @@ export const games: Game[] = [
   },
 ];
 
+// TODO(pavel): add the names (and icons if you have them) of the hyper-casual
+// games so this block can list them instead of describing them.
+export const moreGames = {
+  title: "Hyper-casual, 2018–2020",
+  body: "Before Tiny Tea Paradise I made hyper-casual games at Morkwa with publishers including Azur Games and Voodoo, and took four projects from scratch to release.",
+};
+
 export const about = [
-  "I've shipped hyper-casual games for Azur Games and Voodoo, farm and match-3 games with live events, and now mid-core action RPGs.",
-  "What I care about is the part players never see: a codebase a team can keep growing, systems designers can configure without waiting for me, and frame times that hold up across the whole device range. I'm looking for a strong mobile studio where I can own that side of the game.",
+  "I like the whole range of mobile games: fast hyper-casual prototypes, cosy farm and match-3 games that live on events, and mid-core action RPGs with deep combat and meta.",
+  "On every project my job is the same: build the systems the game needs, keep the codebase in a state a team can grow, give designers tools so they don't wait on me, and make sure it runs well on the phones players actually have. I'm looking for a strong mobile studio where I can own that side of a game.",
 ];
 
 export const stack = [
@@ -189,12 +277,12 @@ export const stack = [
     items: ["Unity 6 LTS", "C#", "MVP", "Zenject", "UniRx", "UniTask", "Odin Inspector", "Unit testing"],
   },
   {
-    track: "Rendering & performance",
-    items: ["URP", "Custom shaders", "GPU batching", "Device tiering", "Object pooling", "Addressables"],
-  },
-  {
     track: "Gameplay & UI",
     items: ["uGUI", "DoTween", "Spine", "Cinemachine", "I2 Localization"],
+  },
+  {
+    track: "Rendering & performance",
+    items: ["URP", "Custom shaders", "GPU batching", "Device tiering", "Object pooling", "Addressables"],
   },
   {
     track: "Live-ops & SDKs",
@@ -212,13 +300,13 @@ export const history = [
     role: "Senior Unity Developer",
     from: "Jan 2025",
     to: "now",
+    games: ["twd-aftermath", "heroes-vs-hordes"],
     points: [
-      "I joined to help scale two live top-down action games, The Walking Dead: Aftermath and Heroes vs. Hordes, on Unity 6 LTS and URP with a modular MVP architecture.",
-      "Moved the codebase from an internal template to production: refactored legacy modules and moved UI panels and view factories to async Addressables loading inside multi-context Zenject DI.",
+      "Scaling two live top-down action games, The Walking Dead: Aftermath and Heroes vs. Hordes, on Unity 6 LTS and URP with a modular MVP architecture.",
+      "Moved the codebase from an internal template to production, with UI panels and view factories on async Addressables loading inside multi-context Zenject DI.",
       "Built data-driven weapons, projectiles, status effects, enemy AI and character skills. Crashes went down by 30%.",
-      "Cut frame time by 50% on iOS and Android with three-tier GPU and RAM device scaling and dynamic render scale, spatial grids instead of physics colliders, batched meshes and vertex-lit shaders instead of heavy URP shadows and terrain, and no GC allocations on hot paths.",
-      "Maintain the meta systems (gear-set bonuses, auto-equip, power score) and the Firebase, IAP, ad, attribution and localization integrations.",
-      "Wrote unit tests for combat, status effects and meta, and sped up the CodeMagic release pipeline, including the move to a Mac mini M4 and faster build gating.",
+      "Cut frame time by 50% on iOS and Android with device tiering, spatial grids, batched meshes, vertex-lit shaders and allocation-free hot paths.",
+      "Maintain the meta systems and the Firebase, IAP, ad, attribution and localization integrations, plus unit tests and the CodeMagic release pipeline.",
     ],
   },
   {
@@ -226,6 +314,7 @@ export const history = [
     role: "Senior Unity Developer",
     from: "Nov 2020",
     to: "Dec 2024",
+    games: ["tropicmania", "sunset-secrets"],
     points: [
       "Wrote a resource system on Addressables that cut loading time by 80%.",
       "Set up GitLab CI/CD so the QA team got builds automatically.",
@@ -239,6 +328,7 @@ export const history = [
     role: "Unity Developer",
     from: "Nov 2018",
     to: "Nov 2020",
+    games: ["tiny-tea-paradise"],
     points: [
       "Made hyper-casual games with publishers including Azur Games and Voodoo, and took four projects from scratch to release.",
       "Built a network system for a farm game that let players collaborate, raising retention by 10%.",
@@ -261,3 +351,8 @@ export const sideProjects = [
     href: "https://github.com/ostropas/RushingBalls",
   },
 ];
+
+export const paper: Theme = { bg: "#f1ece2", ink: "#16130f", accent: "#d2412a" };
+export const night: Theme = { bg: "#121110", ink: "#f1ece2", accent: "#ffb547" };
+
+export const themeStyle = (t: Theme) => `--bg:${t.bg};--ink:${t.ink};--accent:${t.accent};`;

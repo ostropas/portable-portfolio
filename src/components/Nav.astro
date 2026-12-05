@@ -4,50 +4,20 @@ import { profile } from "../data/site";
 
 <header class="nav">
   <div class="wrap nav__inner">
-    <a href="/" class="nav__name" aria-label={`${profile.name}, home`}>
-      <span class="nav__mark" aria-hidden="true"></span>
-      <span>Pavel Ostroukhov</span>
+    <a href="/" class="nav__name">
+      <span class="nav__mark" aria-hidden="true">PO</span>
+      <span class="nav__full">Pavel Ostroukhov</span>
     </a>
 
-    <!-- A real frame meter for this page, measured with requestAnimationFrame. -->
-    <div class="meter label" aria-hidden="true" title="Frame rate of this page, measured live">
-      <span class="meter__dot"></span>
-      <span>this page</span>
-      <span class="meter__val num" data-fps>-- fps</span>
-      <span class="meter__ms num" data-ms>--.- ms</span>
-    </div>
-
     <nav class="nav__links" aria-label="Primary">
-      <a href="/#work">Work</a>
+      <a href="/#games">Games</a>
+      <a href="/#about" class="hide-sm">About</a>
       <a href="/#history" class="hide-sm">History</a>
       <a href="/#contact">Contact</a>
-      <a href={profile.cv} class="nav__cv" download>CV<span aria-hidden="true">↓</span></a>
+      <a href={profile.cv} class="nav__cv" download>CV <span aria-hidden="true">↓</span></a>
     </nav>
   </div>
 </header>
-
-<script>
-  const fpsEl = document.querySelector<HTMLElement>("[data-fps]");
-  const msEl = document.querySelector<HTMLElement>("[data-ms]");
-  if (fpsEl && msEl) {
-    let frames = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      frames++;
-      if (now - last >= 500) {
-        const fps = Math.round((frames * 1000) / (now - last));
-        const avg = (now - last) / frames;
-        fpsEl.textContent = `${fps} fps`;
-        msEl.textContent = `${avg.toFixed(1)} ms`;
-        fpsEl.parentElement?.classList.toggle("is-slow", avg > 20);
-        frames = 0;
-        last = now;
-      }
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
-</script>
 
 <style>
   .nav {
@@ -55,10 +25,15 @@ import { profile } from "../data/site";
     top: 0;
     z-index: 50;
     height: var(--nav-h);
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
-    backdrop-filter: blur(10px) saturate(1.2);
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
-    border-bottom: 1px solid var(--line-soft);
+    color: var(--page-ink);
+    background: color-mix(in srgb, var(--page-bg) 84%, transparent);
+    backdrop-filter: blur(12px) saturate(1.3);
+    -webkit-backdrop-filter: blur(12px) saturate(1.3);
+    border-bottom: 1px solid color-mix(in srgb, var(--page-ink) 10%, transparent);
+    transition:
+      background-color 0.8s var(--ease-out),
+      color 0.8s var(--ease-out),
+      border-color 0.8s var(--ease-out);
   }
 
   .nav__inner {
@@ -71,109 +46,74 @@ import { profile } from "../data/site";
   .nav__name {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    font-family: var(--f-display);
-    font-weight: 800;
-    font-size: 1.15rem;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
+    gap: 0.75rem;
     text-decoration: none;
+    font-family: var(--f-display);
+    font-stretch: 112%;
+    font-weight: 750;
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
     white-space: nowrap;
   }
 
-  /* Tiny 3-bar frame graph as the logo mark */
   .nav__mark {
-    width: 14px;
-    height: 14px;
-    background:
-      linear-gradient(var(--signal), var(--signal)) 0 100% / 3px 100% no-repeat,
-      linear-gradient(var(--signal), var(--signal)) 5px 100% / 3px 55% no-repeat,
-      linear-gradient(var(--good), var(--good)) 10px 100% / 3px 35% no-repeat;
-  }
-
-  .meter {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding-left: 1.25rem;
-    border-left: 1px solid var(--line);
-    color: var(--dim);
-  }
-
-  .meter__dot {
-    width: 6px;
-    height: 6px;
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
     border-radius: 50%;
-    background: var(--good);
-    box-shadow: 0 0 8px var(--good);
-    animation: pulse 2s ease-in-out infinite;
-  }
-
-  .meter.is-slow .meter__dot {
-    background: var(--bad);
-    box-shadow: 0 0 8px var(--bad);
-  }
-
-  .meter__val {
-    color: var(--text-2);
-    min-width: 6ch;
-  }
-
-  .meter__ms {
-    min-width: 7ch;
-  }
-
-  @keyframes pulse {
-    50% {
-      opacity: 0.35;
-    }
+    background: var(--page-accent);
+    color: var(--page-bg);
+    font-stretch: 125%;
+    font-weight: 900;
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+    transition:
+      background-color 0.8s var(--ease-out),
+      color 0.8s var(--ease-out);
   }
 
   .nav__links {
     margin-left: auto;
     display: flex;
     align-items: center;
-    gap: clamp(1rem, 2.5vw, 2rem);
-    font-family: var(--f-mono);
-    font-size: 0.72rem;
-    font-stretch: 85%;
-    letter-spacing: 0.06em;
+    gap: clamp(1rem, 2.6vw, 2.1rem);
+    font-family: var(--f-display);
+    font-stretch: 105%;
+    font-weight: 650;
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
   .nav__links a {
-    color: var(--text-2);
     text-decoration: none;
-    transition: color 0.2s;
+    opacity: 0.8;
+    transition: opacity 0.2s;
   }
 
   .nav__links a:hover {
-    color: var(--signal);
+    opacity: 1;
   }
 
   .nav__cv {
-    display: inline-flex;
-    gap: 0.35rem;
-    padding: 0.4rem 0.7rem;
-    border: 1px solid var(--line);
+    padding: 0.5rem 0.9rem;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    opacity: 1 !important;
   }
 
   .nav__cv:hover {
-    border-color: var(--signal);
+    background: var(--page-ink);
+    color: var(--page-bg);
+    border-color: var(--page-ink);
   }
 
-  @media (max-width: 900px) {
-    .meter {
+  @media (max-width: 620px) {
+    .hide-sm,
+    .nav__full {
       display: none;
-    }
-  }
-
-  @media (max-width: 520px) {
-    .hide-sm {
-      display: none;
-    }
-    .nav__name {
-      font-size: 1rem;
     }
   }
 </style>

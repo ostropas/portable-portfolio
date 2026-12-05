@@ -1,0 +1,388 @@
+---
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import { games, profile, themeStyle, type Game } from "../../data/site";
+
+export function getStaticPaths() {
+  return games.map((game, i) => ({
+    params: { slug: game.slug },
+    props: { game, index: i, next: games[(i + 1) % games.length] },
+  }));
+}
+
+interface Props {
+  game: Game;
+  index: number;
+  next: Game;
+}
+
+const { game, index, next } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, "0");
+
+const meta = [
+  ["Studio", game.studio],
+  ["Genre", game.genre],
+  ["Engine", game.engine],
+  ["Platforms", game.platforms],
+  ["My role", game.role],
+  ...(game.installs ? [["Installs", `${game.installs} on Google Play`]] : []),
+];
+---
+
+<Base
+  title={`${game.title} · ${profile.name}`}
+  description={`${game.pitch} What ${profile.name} built on ${game.title}.`}
+  theme={game.theme}
+>
+  <article class="themed" style={themeStyle(game.theme)} data-chapter={game.slug}>
+    <header class="gp-head wrap">
+      <a class="gp-back label" href={`/#${game.slug}`}>← All games</a>
+      <p class="label kicker rise" style="--d:0">Chapter {pad(index + 1)} / {pad(games.length)}</p>
+      <h1 class="gp-title display rise" style="--d:1">{game.title}</h1>
+    </header>
+
+    <div class="gp-cover wrap rise" style="--d:2">
+      <Image
+        src={game.cover.src}
+        alt={game.cover.alt}
+        widths={[800, 1200, 1800]}
+        sizes="(max-width: 1380px) 100vw, 1380px"
+        loading="eager"
+        style={game.cover.position ? `object-position:${game.cover.position}` : undefined}
+      />
+    </div>
+
+    <section class="gp-intro wrap">
+      <div class="gp-intro__text reveal">
+        <p class="gp-pitch">{game.pitch}</p>
+        <div class="gp-links">
+          {
+            game.video && (
+              <a class="btn btn--solid" href={game.video} target="_blank" rel="noopener noreferrer">
+                Watch gameplay ↗
+              </a>
+            )
+          }
+          {
+            game.stores?.map((s) => (
+              <a class="btn" href={s.href} target="_blank" rel="noopener noreferrer">
+                {s.label} ↗
+              </a>
+            ))
+          }
+        </div>
+      </div>
+      <dl class="gp-meta reveal">
+        {
+          meta.map(([k, v]) => (
+            <div class:list={{ "is-hl": k === "Installs" }}>
+              <dt class="label">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="gp-built wrap" aria-labelledby="built-title">
+      <h2 class="gp-built__title display reveal" id="built-title">What I built</h2>
+      <ol class="gp-systems">
+        {
+          game.systems.map((s, i) => (
+            <li class="gp-system reveal">
+              <span class="gp-system__n display num" aria-hidden="true">
+                {pad(i + 1)}
+              </span>
+              <div class="gp-system__main">
+                <h3 class="gp-system__title">{s.title}</h3>
+                <p>{s.body}</p>
+              </div>
+              {s.metric && (
+                <p class="gp-system__metric">
+                  <span class="display num">{s.metric.value}</span>
+                  <span class="label">{s.metric.label}</span>
+                </p>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="gp-shots wrap" aria-label="Screenshots">
+      {
+        game.shots.map((m) => (
+          <Image
+            class="reveal"
+            src={m.src}
+            alt={m.alt}
+            widths={[640, 960, 1280]}
+            sizes="(max-width: 760px) 100vw, 50vw"
+            loading="lazy"
+          />
+        ))
+      }
+    </section>
+  </article>
+
+  <!-- Next game: its colours take over as it scrolls in -->
+  <a class="gp-next themed" href={`/games/${next.slug}/`} style={themeStyle(next.theme)} data-chapter={next.slug}>
+    <div class="wrap gp-next__inner">
+      <div>
+        <p class="label kicker">Next chapter</p>
+        <p class="gp-next__title display">{next.title}</p>
+        <span class="btn btn--solid">Open <span class="arrow" aria-hidden="true">→</span></span>
+      </div>
+      <div class="gp-next__art">
+        <Image
+          src={next.cover.src}
+          alt=""
+          widths={[640, 960]}
+          sizes="(max-width: 760px) 100vw, 45vw"
+          loading="lazy"
+          style={next.cover.position ? `object-position:${next.cover.position}` : undefined}
+        />
+      </div>
+    </div>
+  </a>
+</Base>
+
+<style>
+  .gp-head {
+    padding-top: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .gp-back {
+    display: block;
+    width: fit-content;
+    margin-bottom: 2rem;
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+
+  .gp-back:hover {
+    opacity: 1;
+  }
+
+  .kicker {
+    color: var(--accent);
+  }
+
+  .gp-title {
+    margin: 0;
+    max-width: 16ch;
+    font-size: clamp(2.6rem, 7.4vw, 7rem);
+    text-wrap: balance;
+  }
+
+  .gp-cover {
+    margin-top: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  .gp-cover :global(img) {
+    width: 100%;
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+    border-radius: 14px;
+  }
+
+  /* ---------- Intro ---------- */
+  .gp-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .gp-pitch {
+    margin: 0;
+    font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  .gp-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 2rem;
+  }
+
+  .gp-meta {
+    margin: 0;
+  }
+
+  .gp-meta > div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1rem;
+    padding: 0.65rem 0;
+    border-top: 1.5px solid color-mix(in srgb, var(--ink) 14%, transparent);
+    align-items: baseline;
+  }
+
+  .gp-meta dt {
+    opacity: 0.6;
+  }
+
+  .gp-meta dd {
+    margin: 0;
+  }
+
+  .gp-meta .is-hl dd {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ---------- Built ---------- */
+  .gp-built {
+    padding-top: clamp(4rem, 9vw, 7rem);
+  }
+
+  .gp-built__title {
+    margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
+    font-size: clamp(2.2rem, 5vw, 4.25rem);
+  }
+
+  .gp-systems {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .gp-system {
+    display: grid;
+    grid-template-columns: clamp(4rem, 9vw, 8rem) minmax(0, 1fr) minmax(8rem, auto);
+    gap: 1rem clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+    padding: clamp(1.5rem, 3vw, 2.25rem) 0;
+    border-top: 1.5px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+
+  .gp-system__n {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 0.85;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--accent);
+  }
+
+  .gp-system__title {
+    margin: 0 0 0.6rem;
+    font-family: var(--f-display);
+    font-stretch: 118%;
+    font-weight: 800;
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    text-transform: uppercase;
+    line-height: 1.05;
+  }
+
+  .gp-system__main p {
+    margin: 0;
+    max-width: 58ch;
+    font-size: 1.1rem;
+    opacity: 0.85;
+    text-wrap: pretty;
+  }
+
+  .gp-system__metric {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin: 0;
+  }
+
+  .gp-system__metric .display {
+    font-size: clamp(2.4rem, 4.6vw, 4rem);
+    line-height: 0.85;
+    color: var(--accent);
+  }
+
+  .gp-system__metric .label {
+    margin-top: 0.5rem;
+    opacity: 0.7;
+  }
+
+  /* ---------- Shots ---------- */
+  .gp-shots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(0.6rem, 1.2vw, 1rem);
+    padding-top: clamp(2rem, 5vw, 4rem);
+    padding-bottom: clamp(5rem, 10vw, 8rem);
+  }
+
+  .gp-shots :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+
+  /* ---------- Next ---------- */
+  .gp-next {
+    display: block;
+    padding-block: clamp(4rem, 9vw, 7rem);
+    text-decoration: none;
+  }
+
+  .gp-next__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  .gp-next__title {
+    margin: 0 0 2rem;
+    font-size: clamp(2.2rem, 5vw, 4.5rem);
+    text-wrap: balance;
+  }
+
+  .gp-next__art {
+    overflow: hidden;
+    border-radius: 14px;
+  }
+
+  .gp-next__art :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transition: transform 1.2s var(--ease-out);
+  }
+
+  .gp-next:hover .gp-next__art :global(img) {
+    transform: scale(1.04);
+  }
+
+  @media (max-width: 860px) {
+    .gp-intro,
+    .gp-next__inner {
+      grid-template-columns: 1fr;
+    }
+    .gp-cover :global(img) {
+      aspect-ratio: 16 / 10;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .gp-system {
+      grid-template-columns: 3rem minmax(0, 1fr);
+    }
+    .gp-system__n {
+      font-size: 2.2rem;
+    }
+    .gp-system__metric {
+      grid-column: 2;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.6rem;
+    }
+    .gp-shots {
+      grid-template-columns: 1fr;
+    }
+    .gp-meta > div {
+      grid-template-columns: 6rem 1fr;
+    }
+  }
+</style>

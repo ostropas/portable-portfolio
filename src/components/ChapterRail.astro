@@ -1,0 +1,133 @@
+---
+// Floating chapter selector. Shows while a game chapter is on screen.
+import { games } from "../data/site";
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+
+<nav class="rail" aria-label="Game chapters" data-rail>
+  <ol>
+    {
+      games.map((g, i) => (
+        <li>
+          <a href={`#${g.slug}`} data-rail-item={g.slug}>
+            <span class="rail__t">{g.shortTitle}</span>
+            <span class="rail__n num">{pad(i + 1)}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<script>
+  const rail = document.querySelector<HTMLElement>("[data-rail]");
+  const items = document.querySelectorAll<HTMLAnchorElement>("[data-rail-item]");
+  const slugs = new Set(Array.from(items, (a) => a.dataset.railItem));
+  document.addEventListener("chapterchange", (e) => {
+    const slug = (e as CustomEvent<string>).detail;
+    rail?.classList.toggle("is-on", slugs.has(slug));
+    items.forEach((a) => {
+      const on = a.dataset.railItem === slug;
+      a.classList.toggle("is-active", on);
+      if (on) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+  });
+</script>
+
+<style>
+  .rail {
+    position: fixed;
+    z-index: 40;
+    right: clamp(0.75rem, 1.6vw, 1.5rem);
+    top: 50%;
+    transform: translate(12px, -50%);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.4s,
+      transform 0.5s var(--ease-out);
+  }
+
+  .rail.is-on {
+    opacity: 1;
+    transform: translate(0, -50%);
+    pointer-events: auto;
+  }
+
+  .rail ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .rail a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    text-decoration: none;
+    color: var(--page-ink);
+  }
+
+  .rail__n {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--page-ink) 35%, transparent);
+    font-family: var(--f-display);
+    font-stretch: 110%;
+    font-weight: 750;
+    font-size: 0.62rem;
+    transition:
+      background-color 0.3s,
+      border-color 0.3s,
+      color 0.3s;
+  }
+
+  .rail__t {
+    font-family: var(--f-display);
+    font-stretch: 105%;
+    font-weight: 700;
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    background: var(--page-ink);
+    color: var(--page-bg);
+    opacity: 0;
+    transform: translateX(6px);
+    transition:
+      opacity 0.25s,
+      transform 0.3s var(--ease-out);
+  }
+
+  .rail a:hover .rail__t,
+  .rail a:focus-visible .rail__t {
+    opacity: 1;
+    transform: none;
+  }
+
+  .rail a:hover .rail__n {
+    border-color: var(--page-ink);
+  }
+
+  .rail a.is-active .rail__n {
+    background: var(--page-accent);
+    border-color: var(--page-accent);
+    color: var(--page-bg);
+  }
+
+  @media (max-width: 1279px) {
+    .rail {
+      display: none;
+    }
+  }
+</style>

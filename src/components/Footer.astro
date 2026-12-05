@@ -16,8 +16,8 @@ const year = new Date().getFullYear();
 
 <style>
   .footer {
-    border-top: 1px solid var(--line-soft);
     padding-block: 2rem 2.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--page-ink) 12%, transparent);
   }
 
   .footer__inner {
@@ -32,15 +32,15 @@ const year = new Date().getFullYear();
   }
 
   .footer__note {
-    font-size: 0.8rem;
-    line-height: 1.5;
-    color: var(--dim);
     max-width: 60ch;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    opacity: 0.6;
   }
 
   .footer__built {
     text-align: right;
-    color: var(--dim);
+    opacity: 0.6;
   }
 
   @media (max-width: 760px) {

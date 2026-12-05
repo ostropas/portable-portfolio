@@ -1,39 +1,43 @@
 ---
-import "@fontsource/big-shoulders-display/latin-800";
-import "@fontsource/big-shoulders-display/latin-900";
-import "@fontsource-variable/martian-mono/wdth";
-import "@fontsource-variable/instrument-sans/wdth";
+import "@fontsource-variable/archivo/wdth";
+import "@fontsource-variable/schibsted-grotesk/wght";
 import "../styles/global.css";
 
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
-import { profile } from "../data/site";
+import { paper, profile, type Theme } from "../data/site";
 
 interface Props {
   title?: string;
   description?: string;
+  /** Page colours before any chapter takes over (game pages pass their own). */
+  theme?: Theme;
 }
 
 const {
   title = `${profile.name} · ${profile.role}`,
   description = profile.description,
+  theme = paper,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const rootStyle = `--page-bg:${theme.bg};--page-ink:${theme.ink};--page-accent:${theme.accent};`;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js" style={rootStyle}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      document.documentElement.classList.replace("no-js", "js-themes");
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <meta name="theme-color" content="#0c0d0f" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content={theme.bg} />
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
@@ -50,23 +54,53 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <Footer />
 
     <script>
-      // Scroll reveal: one observer, unobserves once shown.
-      const els = document.querySelectorAll<HTMLElement>(".reveal");
-      if ("IntersectionObserver" in window) {
+      // Chapter colours: whichever themed block crosses the line at 45% of
+      // the viewport gives the whole page its colours.
+      const root = document.documentElement;
+      const metaTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      const blocks = document.querySelectorAll<HTMLElement>(".themed");
+
+      const apply = (el: HTMLElement) => {
+        const cs = getComputedStyle(el);
+        const bg = cs.getPropertyValue("--bg").trim();
+        const ink = cs.getPropertyValue("--ink").trim();
+        const accent = cs.getPropertyValue("--accent").trim();
+        if (!bg) return;
+        root.style.setProperty("--page-bg", bg);
+        root.style.setProperty("--page-ink", ink);
+        root.style.setProperty("--page-accent", accent);
+        metaTheme?.setAttribute("content", bg);
+        root.dataset.chapter = el.dataset.chapter ?? "";
+        document.dispatchEvent(new CustomEvent("chapterchange", { detail: el.dataset.chapter ?? "" }));
+      };
+
+      if (blocks.length && "IntersectionObserver" in window) {
         const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) if (e.isIntersecting) apply(e.target as HTMLElement);
+          },
+          { rootMargin: "-45% 0px -55% 0px" },
+        );
+        blocks.forEach((b) => io.observe(b));
+      }
+
+      // Scroll reveal
+      const reveals = document.querySelectorAll<HTMLElement>(".reveal");
+      if ("IntersectionObserver" in window) {
+        const ro = new IntersectionObserver(
           (entries) => {
             for (const e of entries) {
               if (e.isIntersecting) {
                 e.target.classList.add("is-in");
-                io.unobserve(e.target);
+                ro.unobserve(e.target);
               }
             }
           },
-          { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+          { rootMargin: "0px 0px -8% 0px", threshold: 0.05 },
         );
-        els.forEach((el) => io.observe(el));
+        reveals.forEach((el) => ro.observe(el));
       } else {
-        els.forEach((el) => el.classList.add("is-in"));
+        reveals.forEach((el) => el.classList.add("is-in"));
       }
     </script>
 
@@ -77,10 +111,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         top: -3rem;
         z-index: 200;
         padding: 0.5rem 0.9rem;
-        background: var(--signal);
-        color: var(--bg);
-        font-family: var(--f-mono);
-        font-size: 0.75rem;
+        background: var(--page-ink);
+        color: var(--page-bg);
+        font-size: 0.8rem;
         text-decoration: none;
       }
       .skip:focus {

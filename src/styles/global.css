@@ -1,41 +1,30 @@
 /* ------------------------------------------------------------------
-   Design tokens
-   Concept: a frame profiler. Graphite surfaces, instrument-panel
-   labels in a condensed mono, one warm signal colour, and the
-   profiler's own category colours used only where data is shown.
+   Concept: game chapters.
+   The page is a press kit. Intro and closing sections sit on warm
+   paper; each game is a chapter in colours sampled from its key art.
+   As you scroll, the whole page takes on the colours of the chapter in
+   view (see the theme script in Base.astro).
+
+   Every themed block sets --bg / --ink / --accent inline. Without JS
+   each block simply paints its own background.
 ------------------------------------------------------------------- */
 :root {
-  --bg: #0c0d0f;
-  --bg-raise: #121417;
-  --bg-sunk: #08090a;
-  --line: #25282d;
-  --line-soft: #1a1c20;
+  --f-display: "Archivo Variable", "Arial Black", sans-serif;
+  --f-body: "Schibsted Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
 
-  --text: #ece8df;
-  --text-2: #b9b6ae;
-  --muted: #868b93;
-  --dim: #5a5f67;
-
-  --signal: #ffb547; /* warm amber: links, highlights, "you are here" */
-  --good: #7ee08f;   /* within budget, improvements */
-  --bad: #ff5c4d;    /* over budget, regressions */
-
-  /* Profiler categories (data only) */
-  --p-render: #7ee08f;
-  --p-script: #5ab0ff;
-  --p-physics: #ffb547;
-  --p-gc: #ff5c4d;
-  --p-other: #4d5259;
-
-  --f-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
-  --f-body: "Instrument Sans Variable", "Helvetica Neue", sans-serif;
-  --f-mono: "Martian Mono Variable", ui-monospace, "SF Mono", monospace;
-
-  --gutter: clamp(1.25rem, 4vw, 3rem);
-  --max: 1320px;
-  --nav-h: 52px;
-
+  --gutter: clamp(1.25rem, 4vw, 3.25rem);
+  --max: 1380px;
+  --nav-h: 60px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* page colours: set by the theme script, default = paper */
+  --page-bg: #f1ece2;
+  --page-ink: #16130f;
+  --page-accent: #d2412a;
+
+  --bg: var(--page-bg);
+  --ink: var(--page-ink);
+  --accent: var(--page-accent);
 }
 
 *,
@@ -45,8 +34,7 @@
 }
 
 html {
-  background: var(--bg);
-  color: var(--text);
+  background: var(--page-bg);
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--nav-h) + 1rem);
   -webkit-text-size-adjust: 100%;
@@ -57,22 +45,26 @@ body {
   font-family: var(--f-body);
   font-size: 1.0625rem;
   line-height: 1.6;
-  font-variation-settings: "wdth" 100;
+  background: var(--page-bg);
+  color: var(--page-ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
+  transition:
+    background-color 0.8s var(--ease-out),
+    color 0.8s var(--ease-out);
 }
 
-/* Faint scanline grain over everything: keeps the dark surfaces from
-   looking like flat UI-kit grey. */
+/* Paper grain */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 100;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.06;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 img {
@@ -84,20 +76,32 @@ img {
 a {
   color: inherit;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.22em;
 }
 
 ::selection {
-  background: var(--signal);
+  background: var(--accent);
   color: var(--bg);
 }
 
 :focus-visible {
-  outline: 2px solid var(--signal);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
-/* ---------------- Layout helpers ---------------- */
+/* ---------------- Themed blocks ---------------- */
+.themed {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* With JS the page itself carries the colour, so blocks go transparent and
+   the background crossfades between chapters. */
+.js-themes .themed {
+  background: transparent;
+}
+
+/* ---------------- Layout ---------------- */
 .wrap {
   width: 100%;
   max-width: var(--max);
@@ -106,130 +110,96 @@ a {
 }
 
 .section {
-  padding-block: clamp(4.5rem, 10vw, 8.5rem);
-  border-top: 1px solid var(--line-soft);
+  padding-block: clamp(4.5rem, 10vw, 8rem);
 }
 
-/* Section header: a profiler "track" label on the left rail, the
-   heading on the right. */
-.section-head {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-  gap: 1.5rem var(--gutter);
-  align-items: baseline;
-  margin-bottom: clamp(2.5rem, 5vw, 4rem);
-}
-
-.section-head h2 {
-  margin: 0;
+/* ---------------- Type ---------------- */
+.display {
   font-family: var(--f-display);
-  font-weight: 800;
-  font-size: clamp(2.6rem, 6vw, 4.75rem);
+  font-stretch: 125%;
+  font-weight: 860;
+  text-transform: uppercase;
   line-height: 0.9;
-  letter-spacing: 0.005em;
-  text-transform: uppercase;
+  letter-spacing: -0.015em;
 }
 
-.section-head p {
-  grid-column: 2;
-  margin: 0;
-  max-width: 46ch;
-  color: var(--text-2);
-}
-
-@media (max-width: 760px) {
-  .section-head {
-    grid-template-columns: 1fr;
-  }
-  .section-head p {
-    grid-column: 1;
-  }
-}
-
-/* ---------------- Type primitives ---------------- */
 .label {
-  font-family: var(--f-mono);
-  font-size: 0.6875rem;
-  font-stretch: 85%;
-  font-weight: 450;
-  letter-spacing: 0.08em;
+  font-family: var(--f-display);
+  font-stretch: 100%;
+  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted);
 }
 
-.label--track {
-  display: inline-flex;
+.muted {
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
+}
+
+.section-title {
+  margin: 0;
+  font-size: clamp(2.4rem, 6vw, 5rem);
+}
+
+.kicker {
+  display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
 }
 
-.label--track::before {
+.kicker::before {
   content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  background: var(--signal);
-  flex: none;
-}
-
-.mono {
-  font-family: var(--f-mono);
-  font-stretch: 85%;
+  width: 1.75rem;
+  height: 2px;
+  background: var(--accent);
 }
 
 .num {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------------- Links & buttons ---------------- */
-.link {
-  color: var(--signal);
-  text-decoration: none;
-  background-image: linear-gradient(currentColor, currentColor);
-  background-size: 0 1px;
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  transition: background-size 0.35s var(--ease-out);
-}
-
-.link:hover {
-  background-size: 100% 1px;
-}
-
+/* ---------------- Buttons & links ---------------- */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  height: 2.75rem;
-  padding: 0 1.1rem;
-  font-family: var(--f-mono);
-  font-size: 0.75rem;
-  font-stretch: 85%;
-  letter-spacing: 0.06em;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0 1.3rem;
+  font-family: var(--f-display);
+  font-stretch: 110%;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--text);
-  border: 1px solid var(--line);
+  color: var(--ink);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 999px;
   background: transparent;
   cursor: pointer;
   transition:
-    border-color 0.2s,
-    background 0.2s,
-    color 0.2s;
+    background 0.25s,
+    color 0.25s,
+    border-color 0.25s,
+    transform 0.25s var(--ease-out);
 }
 
 .btn:hover {
-  border-color: var(--text);
+  border-color: var(--ink);
+  transform: translateY(-1px);
 }
 
-.btn--primary {
-  background: var(--signal);
-  border-color: var(--signal);
+.btn--solid {
+  background: var(--accent);
+  border-color: var(--accent);
   color: var(--bg);
 }
 
-.btn--primary:hover {
-  background: var(--text);
-  border-color: var(--text);
+.btn--solid:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
 }
 
 .btn .arrow {
@@ -240,11 +210,24 @@ a {
   transform: translateX(3px);
 }
 
+.link {
+  text-decoration: none;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.link:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
 /* ---------------- Motion ---------------- */
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
@@ -253,20 +236,24 @@ a {
 }
 
 .rise {
-  animation: rise 0.9s var(--ease-out) both;
-  animation-delay: calc(var(--d, 0) * 90ms + 80ms);
+  animation: rise 1s var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 90ms + 60ms);
 }
 
-/* Scroll reveal, added by a tiny observer in the layout */
 .reveal {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(24px);
   transition:
-    opacity 0.9s var(--ease-out),
-    transform 0.9s var(--ease-out);
+    opacity 1s var(--ease-out),
+    transform 1s var(--ease-out);
 }
 
 .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.no-js .reveal {
   opacity: 1;
   transform: none;
 }

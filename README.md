@@ -4,26 +4,32 @@ Portfolio site for Pavel Ostroukhov, Senior Unity Developer. Static site built w
 
 ## Concept
 
-The site is designed like a frame profiler: graphite surfaces, condensed mono labels, one warm signal
-colour (amber), and the profiler's category colours used only where data is shown. The hero leads
-with the strongest result (frame time halved on The Walking Dead: Aftermath) and an interactive
-before/after frame-time graph.
+Game chapters. The site reads like a press kit: the intro and closing sections sit on warm paper,
+and each game is a chapter in colours sampled from its key art. As you scroll, the whole page takes
+on the colours of the chapter in view (theme script in `src/layouts/Base.astro`). Without JS, each
+block simply paints its own background.
 
-- Display: Big Shoulders Display · Body: Instrument Sans · Labels and data: Martian Mono
+- Display and labels: Archivo (expanded widths) · Body: Schibsted Grotesk
 - Fonts are self-hosted through Fontsource. There is no tracking or analytics.
 
 ## Editing content
 
-All copy lives in `src/data/site.ts`: profile, hero, readouts, games, stack, history and side projects.
-Game images are in `src/assets/projects/` and Astro optimizes them at build time.
+All copy lives in `src/data/site.ts`: profile, hero, games (pitch, "what I built" systems, theme
+colours, images, links), more games, stack, history and side projects. Game images are in
+`src/assets/projects/` and Astro optimizes them at build time.
 
 Rule for copy: no number goes on the site unless it is real.
 
 ## Pages
 
-- `/` home: hero, shipped games, how I work, history, side projects, contact
-- `/work/twd-frame-time/` case study. See the `TODO(pavel)` comment at the top of the file
-  for the evidence (profiler captures, real ms numbers) that would make it stronger.
+- `/` home: art-wall hero, one chapter per game, also shipped, about, history, contact
+- `/games/<slug>/` one page per game, generated from the data file, ending with a link to the next game
+
+## Wanted content
+
+- Short muted gameplay clips (5 to 10 s) per game, ideally of features I built
+- Screenshots of my own systems (event screens, gear UI, meta map)
+- Names and icons of the hyper-casual games (see `moreGames` in the data file)
 
 ## Develop
 
