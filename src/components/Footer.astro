@@ -1,0 +1,54 @@
+---
+import { profile } from "../data/site";
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <p class="label">© {year} {profile.name}</p>
+    <p class="footer__note">
+      Game titles, artwork and screenshots belong to their publishers and rights holders. They are shown here
+      only as games I worked on.
+    </p>
+    <p class="label footer__built">Built with Astro · no tracking</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line-soft);
+    padding-block: 2rem 2.5rem;
+  }
+
+  .footer__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
+    gap: 1rem var(--gutter);
+    align-items: baseline;
+  }
+
+  .footer p {
+    margin: 0;
+  }
+
+  .footer__note {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--dim);
+    max-width: 60ch;
+  }
+
+  .footer__built {
+    text-align: right;
+    color: var(--dim);
+  }
+
+  @media (max-width: 760px) {
+    .footer__inner {
+      grid-template-columns: 1fr;
+    }
+    .footer__built {
+      text-align: left;
+    }
+  }
+</style>
