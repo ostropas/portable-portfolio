@@ -148,7 +148,8 @@ const bySlug = Object.fromEntries(games.map((g) => [g.slug, g]));
       <h2 class="contact__title display reveal" id="contact-title">Making a mobile game? I'd like to hear about it.</h2>
       <a class="contact__email reveal" href={`mailto:${profile.email}`}>{profile.email}</a>
       <div class="contact__row reveal">
-        <a class="btn btn--solid" href={profile.cv} download>Download CV <span class="arrow" aria-hidden="true">↓</span></a>
+        <a class="btn btn--solid" href="/cv/">View CV <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn" href={profile.cv} download>PDF ↓</a>
         <a class="btn" href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
         <a class="btn" href={profile.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>

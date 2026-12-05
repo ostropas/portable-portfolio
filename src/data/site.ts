@@ -166,8 +166,8 @@ export const games: Game[] = [
     systems: [
       {
         title: "Live events",
-        body: "The in-game events that keep players coming back, built with uGUI, UniTask and DoTween.",
-        metric: { value: "+2–4%", label: "retention" },
+        body: "The in-game events that keep players coming back, built with uGUI, UniTask and DoTween. D30 retention doubled from 2% to 4%.",
+        metric: { value: "2×", label: "D30 retention" },
       },
       {
         title: "Resource system",
@@ -242,7 +242,7 @@ export const games: Game[] = [
       {
         title: "Co-op network",
         body: "A network system that let players collaborate with each other.",
-        metric: { value: "+10%", label: "retention" },
+        metric: { value: "+10 pp", label: "D1 retention" },
       },
       {
         title: "Designer tooling",
@@ -318,7 +318,7 @@ export const history = [
     points: [
       "Wrote a resource system on Addressables that cut loading time by 80%.",
       "Set up GitLab CI/CD so the QA team got builds automatically.",
-      "Built in-game events with uGUI, UniTask and DoTween, lifting retention by 2–4%.",
+      "Built in-game events with uGUI, UniTask and DoTween, doubling D30 retention from 2% to 4%.",
       "Built meta progression with DoTween, Zenject and Spine, and trained tech designers to build new locations themselves, three times faster.",
       "Integrated IronSource, Helpshift and Firebase.",
     ],
@@ -331,7 +331,7 @@ export const history = [
     games: ["tiny-tea-paradise"],
     points: [
       "Made hyper-casual games with publishers including Azur Games and Voodoo, and took four projects from scratch to release.",
-      "Built a network system for a farm game that let players collaborate, raising retention by 10%.",
+      "Built a co-op network system for Tiny Tea Paradise that let players collaborate, raising D1 retention by 10 percentage points.",
       "Trained game designers to configure games through JSON files and the Unity Editor.",
     ],
   },

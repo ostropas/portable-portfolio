@@ -24,6 +24,8 @@ Rule for copy: no number goes on the site unless it is real.
 
 - `/` home: art-wall hero, one chapter per game, also shipped, about, history, contact
 - `/games/<slug>/` one page per game, generated from the data file, ending with a link to the next game
+- `/cv/` in-browser CV with Print and Download PDF. Text lives in `src/data/cv.ts`; keep it in sync with
+  `public/Pavel_Ostroukhov_CV.pdf`. The phone number is left out of the HTML on purpose.
 
 ## Wanted content
 
